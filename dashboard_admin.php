@@ -1,0 +1,220 @@
+<?php
+session_start();
+
+// Periksa apakah pengguna sudah login
+if (isset($_SESSION['username'])) {
+    $username = $_SESSION['username']; // Ambil nama pengguna dari sesi
+} else {
+    // Jika pengguna belum login, redirect ke halaman login
+    header("Location: login.php");
+    exit();
+}
+// Koneksi ke database
+require_once 'config.php';
+
+// Query untuk menghitung jumlah pendaftaran di tabel pendaftaran_kk
+$sql = "SELECT COUNT(*) AS total_pendaftaran_kk FROM pendaftaran_kk";
+$result = $conn->query($sql);
+
+// Mengecek apakah query berhasil dan mendapatkan hasilnya
+if ($result) {
+    $data = $result->fetch_assoc();
+    $jumlah_pendaftaran_kk = $data['total_pendaftaran_kk'];
+} else {
+    $jumlah_pendaftaran_kk = 0;
+}
+
+// Query untuk menghitung jumlah pendaftaran KTP
+$sql_ktp = "SELECT COUNT(*) AS total_pendaftaran_ktp FROM pendaftaran_ktp";
+$result_ktp = $conn->query($sql_ktp);
+
+// Mengecek apakah query berhasil dan mendapatkan hasilnya
+if ($result_ktp) {
+    $data_ktp = $result_ktp->fetch_assoc();
+    $jumlah_pendaftaran_ktp = $data_ktp['total_pendaftaran_ktp'];
+} else {
+    $jumlah_pendaftaran_ktp = 0;
+}
+
+// Query untuk menghitung jumlah pendaftaran KTP
+$sql_akta = "SELECT COUNT(*) AS total_pendaftaran_akta FROM pendaftaran_akta";
+$result_akta = $conn->query($sql_akta);
+
+// Mengecek apakah query berhasil dan mendapatkan hasilnya
+if ($result_akta) {
+    $data_akta = $result_akta->fetch_assoc();
+    $jumlah_pendaftaran_akta = $data_akta['total_pendaftaran_akta'];
+} else {
+    $jumlah_pendaftaran_akta = 0;
+}
+
+
+
+// Query untuk menghitung jumlah pendaftaran KTP
+$sql_surat_pindah = "SELECT COUNT(*) AS total_pendaftaran_surat_pindah FROM pendaftaran_surat_pindah";
+$result_surat_pindah = $conn->query($sql_surat_pindah);
+
+// Mengecek apakah query berhasil dan mendapatkan hasilnya
+if ($result_surat_pindah) {
+    $data_surat_pindah = $result_surat_pindah->fetch_assoc();
+    $jumlah_pendaftaran_surat_pindah = $data_surat_pindah['total_pendaftaran_surat_pindah'];
+} else {
+    $jumlah_pendaftaran_surat_pindah = 0;
+}
+
+// Menutup koneksi
+$conn->close();
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+    <title>Dashboard Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
+    <link href="css/styles.css" rel="stylesheet" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+</head>
+
+<body class="sb-nav-fixed">
+    <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+        <!-- Navbar Brand-->
+        <a class="navbar-brand ps-3" href="dashboard_admin.php">Dashboard Admin</a>
+        <!-- Sidebar Toggle-->
+        <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!">
+            <i class="fas fa-bars"></i></button>
+        <!-- Navbar Search-->
+        <form class="d-none d-md-inline-block form-inline ms-auto me-0 me-md-3 my-2 my-md-0">
+            <div class="input-group">
+            </div>
+        </form>
+        <!-- Navbar-->
+        <ul class="navbar-nav ms-auto ms-md-0 me-3 me-lg-4">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown"
+                    aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                    <li><a class="dropdown-item" href="logout.php">Logout</a></li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+    <div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
+            <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                <div class="sb-sidenav-menu">
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading">Core</div>
+                        <a class="nav-link" href="dashboard_admin.php">
+                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+                            Dashboard
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Interface</div>
+                        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse"
+                            data-bs-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
+                            <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
+                            Pendaftaran
+                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                        </a>
+                        <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne"
+                            data-bs-parent="#sidenavAccordion">
+                            <nav class="sb-sidenav-menu-nested nav">
+                                <a class="nav-link" href="manage_kk.php">KK</a>
+                                <a class="nav-link" href="manage_ktp.php">KTP</a>
+                                <a class="nav-link" href="manage_akta.php">Akta</a>
+                                <a class="nav-link" href="manage_surat_pindah.php">Surat Pindah Domisili</a>
+                            </nav>
+                        </div>
+                        <!-- Tambahkan bagian berikut untuk Surat Pengantar -->
+                        <a class="nav-link" href="manage_surat_pengantar.php">
+                            <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
+                            Surat Pengantar
+                        </a>
+                        <a class="nav-link" href="tables.php">
+                            <div class="sb-nav-link-icon"><i class="fas fa-table"></i></div>
+                            Data Pendaftaran
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        <!-- Batas dashboard admin -->
+        <div id="layoutSidenav_content">
+            <main>
+                <div class="container-fluid px-4">
+                    <h1 class="mt-4">Selamat Datang, Di Dashboard Admin</h1>
+                    <ol class="breadcrumb mb=4">
+                        <li class="breadcrumb-item active">Dashboard</li>
+                    </ol>
+                    <div class="row">
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card bg-success text-white mb-4">
+                                <div class="card-body">Jumlah Pendaftaran KK</div>
+                                <div class="card-footer d-flex align-items-center justify-content-between">
+                                    <a class="small text-white stretched-link"
+                                        href="#"><?php echo $jumlah_pendaftaran_kk; ?></a>
+                                    <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card bg-secondary text-white mb-4">
+                                <div class="card-body">Jumlah Pendaftaran KTP</div>
+                                <div class="card-footer d-flex align-items-center justify-content-between">
+                                    <a class="small text-white stretched-link"
+                                        href="#"><?php echo $jumlah_pendaftaran_ktp; ?></a>
+                                    <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card bg-danger text-white mb-4">
+                                <div class="card-body">Jumlah Pendaftaran Akta</div>
+                                <div class="card-footer d-flex align-items-center justify-content-between">
+                                    <a class="small text-white stretched-link"
+                                        href="#"><?php echo $jumlah_pendaftaran_akta; ?></a>
+                                    <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card bg-warning text-white mb-4">
+                                <div class="card-body">Jumlah Pendaftaran Surat Pindah</div>
+                                <div class="card-footer d-flex align-items-center justify-content-between">
+                                    <a class="small text-white stretched-link"
+                                        href="#"><?php echo $jumlah_pendaftaran_surat_pindah; ?></a>
+                                    <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+            </main>
+            <footer class="py-4 bg-light mt-auto">
+                <div class="container-fluid px-4">
+                    <div class="d-flex align-items-center justify-content-between small">
+                        <div class="text-muted">Copyright &copy; Website Admin 2024</div>
+                        <div>
+                            <a href="#">Privacy Policy</a>
+                            &middot;
+                            <a href="#">Terms &amp; Conditions</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous">
+    </script>
+    <script src="js/scripts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js" crossorigin="anonymous"></script>
+    </script>
+</body>
+
+</html>
